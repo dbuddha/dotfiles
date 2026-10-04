@@ -57,5 +57,13 @@ PROMPT='%F{blue}(%2d)%f${git_prompt} %# '
 # bun completions
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
-# Fez shell integration to support 'fez cd' directory changes
-[ -f "$HOME/dev/fez/shell-integration.sh" ] && source "$HOME/dev/fez/shell-integration.sh"
+# The next line updates PATH for the Google Cloud SDK.
+if [ -f '/Users/deepak/.local/share/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/deepak/.local/share/google-cloud-sdk/path.zsh.inc'; fi
+
+# Use the UV-managed Python runtime for Google Cloud CLI instead of macOS Python.
+export CLOUDSDK_PYTHON='/Users/deepak/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12'
+
+# The next line enables shell command completion for gcloud.
+if [ -f '/Users/deepak/.local/share/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/deepak/.local/share/google-cloud-sdk/completion.zsh.inc'; fi
+
+#maps

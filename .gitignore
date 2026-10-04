@@ -26,3 +26,6 @@
 
 # track this gitignore itself
 !.gitignore
+
+# setup notes
+!README.md
