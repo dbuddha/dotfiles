@@ -54,8 +54,6 @@ setopt PROMPT_SUBST
 # PROMPT='%n@%m %F{yellow}(%2d)%f %# '
 PROMPT='%F{blue}(%2d)%f${git_prompt} %# '
 
-# bun completions
-[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f '/Users/deepak/.local/share/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/deepak/.local/share/google-cloud-sdk/path.zsh.inc'; fi
@@ -67,3 +65,7 @@ export CLOUDSDK_PYTHON='/Users/deepak/.local/share/uv/python/cpython-3.12-macos-
 if [ -f '/Users/deepak/.local/share/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/deepak/.local/share/google-cloud-sdk/completion.zsh.inc'; fi
 
 #maps
+
+
+# Runpod MCP: key from the macOS Keychain (item runpod-api-key)
+if _rp_key=$(security find-generic-password -a "$USER" -s runpod-api-key -w 2>/dev/null); then export RUNPOD_API_KEY="$_rp_key"; fi; unset _rp_key

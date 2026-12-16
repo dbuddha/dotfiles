@@ -19,9 +19,6 @@ case ":$PATH:" in
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 
-# bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
 
 if [[ "$(uname)" == "Darwin" ]]; then
   export PATH="/Applications/Postgres.app/Contents/Versions/latest/bin:$PATH"
@@ -30,5 +27,3 @@ fi
 
 #rust
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
-
-

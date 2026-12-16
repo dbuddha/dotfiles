@@ -18,8 +18,6 @@
 !.config/
 .config/*
 !.config/fonts/
-!.config/alacritty/
-.config/alacritty/glitchberry.toml
 !.config/tmux/
 !.config/theme/
 .config/theme/tmux-theme.conf
