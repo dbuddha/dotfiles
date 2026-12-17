@@ -43,6 +43,8 @@ fi
 [ -e "$HOME/.nvm" ] || ln -s "$NVM_DIR" "$HOME/.nvm"
 set +u; . "$NVM_DIR/nvm.sh"
 nvm install --lts >/dev/null && nvm alias default 'lts/*' >/dev/null
+# Node 25 and later ship without corepack
+have corepack || npm install -g corepack >/dev/null
 corepack enable; set -u
 
 step "uv in /usr/local/bin, Python 3.12"
@@ -70,6 +72,8 @@ have claude || curl -fsSL https://claude.ai/install.sh | bash
 have codex || curl -fsSL https://chatgpt.com/codex/install.sh | sh
 have agy || curl -fsSL https://antigravity.google/cli/install.sh | bash
 have grok || curl -fsSL https://x.ai/cli/unified/install.sh | bash
+# agy appends a PATH line to tracked shell files even when PATH has it
+cfg diff --quiet -- .zprofile .zshrc || cfg checkout -- .zprofile .zshrc
 
 step "Docker Engine (get.docker.com)"
 if ! have docker; then
