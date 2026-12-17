@@ -2,7 +2,7 @@
 alias config='/usr/bin/git --git-dir=$HOME/dots/ --work-tree=$HOME'
 alias gitlog='git log --oneline -n 10 --graph --decorate --abbrev-commit'
 alias gitlist='git diff-tree --no-commit-id --name-only -r'
-alias hideFiles='defaults write com.apple.finder AppleShowAllFiles'
+[[ "$(uname)" == "Darwin" ]] && alias hideFiles='defaults write com.apple.finder AppleShowAllFiles'
 
 precmd() {
         update_git_info
@@ -55,17 +55,20 @@ setopt PROMPT_SUBST
 PROMPT='%F{blue}(%2d)%f${git_prompt} %# '
 
 
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f '/Users/deepak/.local/share/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/deepak/.local/share/google-cloud-sdk/path.zsh.inc'; fi
+# Google Cloud SDK: user install on the Mac, /opt on Linux boxes
+for _gc in "$HOME/.local/share/google-cloud-sdk" /opt/google-cloud-sdk; do
+  if [ -f "$_gc/path.zsh.inc" ]; then
+    . "$_gc/path.zsh.inc"; . "$_gc/completion.zsh.inc"; break
+  fi
+done; unset _gc
 
-# Use the UV-managed Python runtime for Google Cloud CLI instead of macOS Python.
-export CLOUDSDK_PYTHON='/Users/deepak/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12'
-
-# The next line enables shell command completion for gcloud.
-if [ -f '/Users/deepak/.local/share/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/deepak/.local/share/google-cloud-sdk/completion.zsh.inc'; fi
+# gcloud on the Mac needs uv's Python; macOS Python is too old
+if [[ "$(uname)" == "Darwin" ]]; then
+  export CLOUDSDK_PYTHON="$HOME/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12"
+fi
 
 #maps
 
 
 # Runpod MCP: key from the macOS Keychain (item runpod-api-key)
-if _rp_key=$(security find-generic-password -a "$USER" -s runpod-api-key -w 2>/dev/null); then export RUNPOD_API_KEY="$_rp_key"; fi; unset _rp_key
+if [[ "$(uname)" == "Darwin" ]] && _rp_key=$(security find-generic-password -a "$USER" -s runpod-api-key -w 2>/dev/null); then export RUNPOD_API_KEY="$_rp_key"; fi; unset _rp_key

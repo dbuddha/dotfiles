@@ -10,16 +10,24 @@
 # shell
 !.zshrc
 !.zprofile
+!.zshenv
 
 # vim
 !.vimrc
 
-# .config — allow only our dirs
+# git
+!.gitconfig
+
+# .config: allow only our dirs
 !.config/
 .config/*
 !.config/fonts/
 !.config/tmux/
 !.config/theme/
+!.config/git/
+!.config/git/ignore
+!.config/devbox/
+!.config/devbox/*.sh
 .config/theme/tmux-theme.conf
 
 # track this gitignore itself

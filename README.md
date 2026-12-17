@@ -36,9 +36,13 @@ If checkout reports conflicts, move those files aside and run it again.
 to track a new file.
 
 ## 4. Secrets
-Keep tokens in an untracked `~/.secrets` (`export NAME=value` lines);
-`.zprofile` sources it first. Never put a token in `.zshrc` or `.zprofile`:
-both are tracked and this repo is public.
+Keep tokens in untracked files, mode 600, one per area:
+`~/.secrets.d/<area>.sh` (`export NAME=value` lines). `.zprofile` sources
+each top-level file. Keys in `~/.secrets.d/api/` (API keys that could change
+which account an agent CLI bills) are not sourced; only the wrapper that
+needs one loads it. `mac.sh` holds what never leaves the Mac. The old
+`~/.secrets` is still sourced during the move. Never put a token in a
+tracked file: this repo is public.
 
 ## 5. tmux (built from source)
 ```
@@ -82,14 +86,34 @@ Then download the latest tmux release tarball from github.com/tmux/tmux,
   `~/.claude/settings.json`: `attribution` with empty `commit` and `pr`,
   `pluginConfigs."agents-md@builtin".options.instructionFiles =
   "claude-md-and-agents-md"`, `autoMemoryEnabled: false`.
-- Codex: ships with the ChatGPT app. In `~/.codex/config.toml`:
+- Codex: standalone installer (`curl -fsSL https://chatgpt.com/codex/install.sh | sh`),
+  under `~/.codex/packages/standalone`. In `~/.codex/config.toml`:
   `project_root_markers = [".agents-root"]` and
   `project_doc_fallback_filenames = ["CLAUDE.md"]`; put an empty
   `.agents-root` at the top of the workspace (`~/dev`).
 - Install standalone Grok with `curl -fsSL https://x.ai/cli/unified/install.sh | bash`.
   Run `~/.local/bin/grok` and check for updates with `grok update --check`.
+- Antigravity: `curl -fsSL https://antigravity.google/cli/install.sh | bash`
+  (`~/.local/bin/agy`).
 
-## 10. Check
+## 10. Linux box
+A remote Ubuntu box for long runs. Same layout as the Mac (`~/dev/...`).
+1. Create it with a new SSH key and a key-only sshd. Add a `Host` block to
+   `~/.ssh/config` (untracked).
+2. Herdr: `hc machine add <host> --install` on the Mac. Linger must be on
+   (`sudo loginctl enable-linger -- <user>`), or programs stop at logout.
+3. On the box: `curl -fsSL https://raw.githubusercontent.com/dbuddha/dotfiles/main/.config/devbox/bootstrap.sh -o /tmp/bootstrap.sh`,
+   read it, then `bash /tmp/bootstrap.sh`. It installs apt packages, an 8 GB
+   swap file, dots, nvm in `/usr/local/nvm`, uv in `/usr/local/bin`,
+   rustup, gh, the agent CLIs and Docker Engine.
+4. On the Mac: `~/.config/devbox/push-config.sh <host> [area...]` copies
+   agent config, skills and the named secret files. Logins, SSH keys and
+   `mac.sh` are never copied.
+5. Log in on the box: `claude`, `codex login --device-auth`, `agy`,
+   `grok login`, `gh auth login`.
+6. Project setup scripts live in each private repo, not here.
+
+## 11. Check
 ```
 gh --version; config status; tmux -V; vim --version | head -1
 cargo -V; node --version; pnpm --version; bun --version; uv --version
@@ -103,7 +127,7 @@ gcloud --version | head -1; kubectl version --client; tsh version; docker versio
 - 2026-11-08: added the official hosted RunPod MCP server (`claude mcp add --transport http runpod -s user https://mcp.runpod.io/`); it signs in with OAuth, no key on disk.
 - 2026-11-09: added the official hosted Notion MCP server (`claude mcp add --transport http --scope user notion https://mcp.notion.com/mcp`); it signs in with OAuth through `/mcp`, no key on disk.
 - 2026-11-09: added a community Discord MCP server, SaseQ/discord-mcp (MIT), as a Docker image pinned by digest (`claude mcp add --scope user discord -- docker run --rm -i -e DISCORD_TOKEN -e DISCORD_GUILD_ID saseq/discord-mcp@sha256:0140dea884f13ff5c7c7696050a479c9b147efd24e8593f3daa09e2dcf9b105f`). Discord has no official MCP server. The bot token comes from the `DISCORD_TOKEN` environment variable at launch; it is not stored in the config.
-- 2026-12-08: installed the official RunPod Claude Code plugin in the `~/.claude-console` profile (`claude plugin marketplace add runpod/runpod-plugins-official`, `claude plugin install runpod@runpod`, v2.4.4, scope user), per https://agents.runpod.io/setup. It adds RunPod skills; sign-in stays OAuth through `/mcp`.
+- 2026-12-08: installed the official RunPod Claude Code plugin in the `~/.claude-console` profile (that profile was removed later) (`claude plugin marketplace add runpod/runpod-plugins-official`, `claude plugin install runpod@runpod`, v2.4.4, scope user), per https://agents.runpod.io/setup. It adds RunPod skills; sign-in stays OAuth through `/mcp`.
 - 2026-11-10: installed gdb 15.1 with the Ubuntu package manager (`apt-get install -y gdb`) on one remote GPU box, as a diagnostic tool for stack dumps of a hung process. Not a project dependency; nothing on the Mac.
 - 2026-12-01: installed Archify v3.3.3 (`archify` and `archify-pr` skills) globally for Cursor via the official installer (`npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent cursor --global --copy --yes`, installed under `~/.agents/skills/archify` and `~/.agents/skills/archify-pr`). Verified with `node ~/.agents/skills/archify/bin/archify.mjs doctor`.
 - 2026-12-16: removed Alacritty (app, config, terminfo) and Rover (`~/.rover` and its shell lines); both unused.

@@ -1,4 +1,6 @@
 [ -f "$HOME/.secrets" ] && source "$HOME/.secrets"
+# one untracked file per area; api/ holds keys that only wrappers load
+for _s in "$HOME"/.secrets.d/*.sh(N); do source "$_s"; done; unset _s
 
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -27,3 +29,6 @@ fi
 
 #rust
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+
+# settings for this machine only (untracked)
+[ -f "$HOME/.zprofile.local" ] && source "$HOME/.zprofile.local"
