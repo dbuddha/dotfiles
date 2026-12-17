@@ -45,4 +45,4 @@ for dir in .claude/skills .agents/skills; do
 done
 rs --delete --exclude .DS_Store ~/dev/personal/academic_skills/ \
   "$host:dev/personal/academic_skills/" && echo "skills repo: academic_skills"
-ssh "$host" 'touch ~/dev/.agents-root; chmod 600 ~/.secrets.d/*.sh ~/.secrets.d/api/*.sh 2>/dev/null; true'
+ssh "$host" 'touch ~/dev/.agents-root; find ~/.secrets.d -type f -exec chmod 600 {} +'
