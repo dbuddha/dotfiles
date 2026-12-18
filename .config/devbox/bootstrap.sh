@@ -42,9 +42,8 @@ if [ ! -s "$NVM_DIR/nvm.sh" ]; then
 fi
 [ -e "$HOME/.nvm" ] || ln -s "$NVM_DIR" "$HOME/.nvm"
 set +u; . "$NVM_DIR/nvm.sh"
-nvm install --lts >/dev/null && nvm alias default 'lts/*' >/dev/null
-# Node 25 and later ship without corepack
-have corepack || npm install -g corepack >/dev/null
+# fedmon runs the newest installed Node; 24 matches the Mac
+nvm install 24 >/dev/null && nvm alias default 24 >/dev/null
 corepack enable; set -u
 
 step "uv in /usr/local/bin, Python 3.12"
